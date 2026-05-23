@@ -1,0 +1,964 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Document Forge</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #0d1117;
+        --bg-2: #141a24;
+        --panel: rgba(18, 24, 36, 0.84);
+        --text: #f3f7ff;
+        --muted: #9fb0cb;
+        --line: rgba(162, 182, 217, 0.18);
+        --gold: #e9c46a;
+        --teal: #4cc9f0;
+        --coral: #ff7b72;
+        --shadow: 0 24px 70px rgba(0, 0, 0, 0.35);
+      }
+
+      * { box-sizing: border-box; }
+      html, body { min-height: 100%; }
+
+      body {
+        margin: 0;
+        font-family: Georgia, "Times New Roman", serif;
+        color: var(--text);
+        background:
+          radial-gradient(circle at top left, rgba(76, 201, 240, 0.12), transparent 28%),
+          radial-gradient(circle at right top, rgba(255, 123, 114, 0.12), transparent 24%),
+          radial-gradient(circle at bottom left, rgba(139, 211, 168, 0.08), transparent 24%),
+          linear-gradient(135deg, var(--bg) 0%, var(--bg-2) 100%);
+        padding: 24px;
+      }
+
+      .page {
+        width: min(1320px, 100%);
+        margin: 0 auto;
+        position: relative;
+      }
+
+      .glow {
+        position: absolute;
+        inset: -30px auto auto -30px;
+        width: 240px;
+        height: 240px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(76, 201, 240, 0.18), transparent 70%);
+        pointer-events: none;
+      }
+
+      .shell {
+        display: grid;
+        grid-template-columns: 1.08fr 0.92fr;
+        gap: 24px;
+      }
+
+      .panel {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 28px;
+        box-shadow: var(--shadow);
+        backdrop-filter: blur(16px);
+      }
+
+      .hero {
+        padding: 32px;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .hero::after {
+        content: "";
+        position: absolute;
+        right: -80px;
+        bottom: -80px;
+        width: 280px;
+        height: 280px;
+        background: radial-gradient(circle, rgba(233, 196, 106, 0.14), transparent 68%);
+        pointer-events: none;
+      }
+
+      .eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 14px;
+        font-family: Arial, Helvetica, sans-serif;
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+        color: var(--gold);
+        font-size: 0.8rem;
+      }
+
+      .eyebrow::before {
+        content: "";
+        width: 36px;
+        height: 1px;
+        background: linear-gradient(90deg, var(--gold), transparent);
+      }
+
+      h1 {
+        margin: 0;
+        font-size: clamp(2.6rem, 5.6vw, 5.6rem);
+        line-height: 0.94;
+        letter-spacing: -0.04em;
+      }
+
+      .subtitle {
+        margin: 18px 0 0;
+        max-width: 65ch;
+        color: var(--muted);
+        line-height: 1.8;
+        font-size: 1.03rem;
+      }
+
+      .hero-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 16px;
+        margin-top: 24px;
+      }
+
+      .dropzone {
+        padding: 18px;
+        border-radius: 22px;
+        border: 1px dashed rgba(162, 182, 217, 0.35);
+        background: rgba(8, 14, 24, 0.35);
+      }
+
+      .dropzone.dragover {
+        border-color: rgba(76, 201, 240, 0.75);
+        background: rgba(76, 201, 240, 0.1);
+      }
+
+      .upload-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        align-items: center;
+      }
+
+      .upload-input {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+      }
+
+      .button,
+      .select,
+      .file-button {
+        height: 46px;
+        border-radius: 999px;
+        border: 1px solid rgba(162, 182, 217, 0.24);
+        font-family: Arial, Helvetica, sans-serif;
+        font-size: 0.95rem;
+      }
+
+      .button,
+      .file-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0 18px;
+        background: linear-gradient(180deg, rgba(76, 201, 240, 0.24), rgba(23, 31, 45, 0.92));
+        color: var(--text);
+        cursor: pointer;
+        text-decoration: none;
+        font-weight: 700;
+      }
+
+      .button:hover,
+      .file-button:hover {
+        background: linear-gradient(180deg, rgba(76, 201, 240, 0.3), rgba(34, 45, 65, 0.96));
+      }
+
+      .button.secondary {
+        background: rgba(255, 255, 255, 0.04);
+      }
+
+      .button.secondary:hover {
+        background: rgba(255, 255, 255, 0.08);
+      }
+
+      .select {
+        padding: 0 16px;
+        background: rgba(255, 255, 255, 0.06);
+        color: var(--text);
+      }
+
+      .status-line {
+        margin-top: 12px;
+        color: var(--muted);
+        font-family: Arial, Helvetica, sans-serif;
+        font-size: 0.92rem;
+      }
+
+      .meta-strip {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 12px;
+        margin-top: 18px;
+      }
+
+      .metric {
+        padding: 16px;
+        border-radius: 18px;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(162, 182, 217, 0.14);
+      }
+
+      .metric .label,
+      .card .label,
+      .section-title,
+      .note,
+      .json-head {
+        font-family: Arial, Helvetica, sans-serif;
+      }
+
+      .metric .label,
+      .card .label {
+        display: block;
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        font-size: 0.72rem;
+        color: var(--muted);
+      }
+
+      .metric .value {
+        display: block;
+        margin-top: 8px;
+        font-size: 1.18rem;
+        font-weight: 700;
+      }
+
+      .workspace {
+        padding: 28px;
+        display: grid;
+        gap: 18px;
+      }
+
+      .section-title {
+        margin: 0 0 10px;
+        color: var(--gold);
+        text-transform: uppercase;
+        letter-spacing: 0.14em;
+        font-size: 0.98rem;
+      }
+
+      .file-list {
+        display: grid;
+        gap: 10px;
+        max-height: 210px;
+        overflow: auto;
+        padding-right: 4px;
+      }
+
+      .file-pill {
+        display: flex;
+        justify-content: space-between;
+        gap: 14px;
+        align-items: center;
+        padding: 12px 14px;
+        border-radius: 16px;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(162, 182, 217, 0.12);
+        font-family: Arial, Helvetica, sans-serif;
+      }
+
+      .file-pill small { color: var(--muted); }
+
+      .results-grid {
+        display: grid;
+        gap: 14px;
+      }
+
+      .card {
+        padding: 18px 20px;
+        border-radius: 20px;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(162, 182, 217, 0.14);
+      }
+
+      .card-top {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        align-items: start;
+      }
+
+      .card h3 {
+        margin: 0;
+        font-size: 1.3rem;
+      }
+
+      .tag {
+        display: inline-flex;
+        padding: 6px 10px;
+        border-radius: 999px;
+        background: rgba(76, 201, 240, 0.14);
+        border: 1px solid rgba(76, 201, 240, 0.18);
+        font-family: Arial, Helvetica, sans-serif;
+        font-size: 0.78rem;
+        color: #bfefff;
+        white-space: nowrap;
+      }
+
+      .card-body {
+        margin-top: 14px;
+        display: grid;
+        gap: 12px;
+      }
+
+      .kv-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+      }
+
+      .kv {
+        padding: 12px 14px;
+        border-radius: 14px;
+        background: rgba(8, 14, 24, 0.28);
+        border: 1px solid rgba(162, 182, 217, 0.12);
+      }
+
+      .keyword-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+
+      .keyword {
+        padding: 8px 12px;
+        border-radius: 999px;
+        background: rgba(233, 196, 106, 0.12);
+        border: 1px solid rgba(233, 196, 106, 0.22);
+        color: #f7e2a7;
+        font-family: Arial, Helvetica, sans-serif;
+        font-size: 0.9rem;
+      }
+
+      .json-panel {
+        margin-top: 18px;
+        padding: 18px;
+        border-radius: 20px;
+        background: #080e18;
+        border: 1px solid rgba(162, 182, 217, 0.14);
+      }
+
+      .json-head {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        align-items: center;
+        margin-bottom: 12px;
+        color: var(--gold);
+        font-size: 0.86rem;
+      }
+
+      pre {
+        margin: 0;
+        overflow: auto;
+        white-space: pre-wrap;
+        word-break: break-word;
+        font-size: 0.93rem;
+        line-height: 1.7;
+      }
+
+      .footer {
+        margin-top: 18px;
+        text-align: center;
+        color: var(--muted);
+        font-family: Arial, Helvetica, sans-serif;
+        font-size: 0.9rem;
+      }
+
+      @media (max-width: 980px) {
+        .shell { grid-template-columns: 1fr; }
+        .meta-strip,
+        .kv-grid { grid-template-columns: 1fr; }
+      }
+
+      @media (max-width: 560px) {
+        body { padding: 14px; }
+        .hero,
+        .workspace { padding: 20px; }
+        .card-top { flex-direction: column; }
+      }
+    </style>
+
+    <script src="https://unpkg.com/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  </head>
+  <body>
+    <main class="page">
+      <div class="glow" aria-hidden="true"></div>
+
+      <section class="shell">
+        <article class="panel hero">
+          <div class="eyebrow">Batch document studio</div>
+          <h1>Turn messy files into a clean dataset.</h1>
+          <p class="subtitle">
+            Load a batch of PDFs, text files, scanned reports, or raw HTML pages, then extract a
+            structured metadata table you can export as JSON or CSV.
+          </p>
+
+          <div class="hero-grid">
+            <div id="dropzone" class="dropzone">
+              <div class="upload-row">
+                <input id="file-input" class="upload-input" type="file" multiple accept=".pdf,.txt,.html,.htm,.png,.jpg,.jpeg,.webp,application/pdf,text/plain,text/html,image/*" />
+                <label class="file-button" for="file-input">Choose documents</label>
+                <select id="output-format" class="select" aria-label="Choose download format">
+                  <option value="json" selected>JSON</option>
+                  <option value="csv">CSV</option>
+                </select>
+                <button id="process-button" class="button" type="button" disabled>Process batch</button>
+                <button id="download-button" class="button secondary" type="button" disabled>Download output</button>
+                <button id="clear-button" class="button secondary" type="button" disabled>Clear</button>
+              </div>
+              <div class="status-line" id="status-line">Choose one or more documents to start a batch.</div>
+            </div>
+
+            <div class="meta-strip" aria-label="Batch summary">
+              <div class="metric"><span class="label">Files</span><span class="value" id="metric-files">0</span></div>
+              <div class="metric"><span class="label">Processed</span><span class="value" id="metric-processed">0</span></div>
+              <div class="metric"><span class="label">Pages</span><span class="value" id="metric-pages">0</span></div>
+              <div class="metric"><span class="label">Keywords</span><span class="value" id="metric-keywords">0</span></div>
+            </div>
+
+            <div class="note">
+              Supports local PDFs, text files, HTML pages, and scanned documents. OCR for image-based
+              files needs the browser to load the included OCR library.
+            </div>
+          </div>
+        </article>
+
+        <aside class="panel workspace">
+          <div>
+            <h2 class="section-title">Selected files</h2>
+            <div id="file-list" class="file-list">
+              <div class="file-pill"><span>No files selected</span><small>Waiting for input</small></div>
+            </div>
+          </div>
+
+          <div>
+            <h2 class="section-title">Extraction results</h2>
+            <div id="results-grid" class="results-grid">
+              <div class="card">
+                <div class="card-top">
+                  <div>
+                    <h3>Ready for a batch</h3>
+                    <small class="label">No documents processed yet</small>
+                  </div>
+                  <span class="tag">Creative dataset view</span>
+                </div>
+                <div class="card-body">
+                  <div class="kv-grid">
+                    <div class="kv"><span class="label">Title</span><div>Load files to generate records</div></div>
+                    <div class="kv"><span class="label">Document type</span><div>Will be inferred automatically</div></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="json-panel">
+            <div class="json-head">
+              <span>Structured output preview</span>
+              <span id="output-status">Waiting for processed documents</span>
+            </div>
+            <pre id="json-preview">[]</pre>
+          </div>
+        </aside>
+      </section>
+
+      <div class="footer">
+        Batch studio for structured metadata exports. Use the buttons above to process and download your dataset.
+      </div>
+    </main>
+
+    <script>
+      if (window.pdfjsLib) {
+        window.pdfjsLib.GlobalWorkerOptions.workerSrc = "https://unpkg.com/pdfjs-dist@3.11.174/build/pdf.worker.min.js";
+      }
+
+      const state = {
+        files: [],
+        records: [],
+        processing: false,
+      };
+
+      const sampleRecords = [
+        {
+          source_name: "simple_article.pdf",
+          title: "The Importance of Reading",
+          author: null,
+          keywords: ["Reading", "Learning", "Education", "Literacy", "Development"],
+          document_type: "Article",
+          number_of_pages: 1,
+        },
+        {
+          source_name: "Pride and Prejudice.pdf",
+          title: "Pride and Prejudice",
+          author: "Jane Austen",
+          keywords: ["Romance", "Social Class", "Marriage", "Literature", "Fiction"],
+          document_type: "Novel",
+          number_of_pages: 270,
+        },
+      ];
+
+      const stopWords = new Set([
+        "the", "and", "for", "with", "that", "this", "from", "are", "was", "were",
+        "have", "has", "had", "not", "but", "you", "your", "about", "into", "over",
+        "under", "after", "before", "between", "during", "within", "without", "there",
+        "their", "them", "they", "his", "her", "its", "our", "ours", "who", "what",
+        "when", "where", "which", "will", "would", "could", "should", "shall", "can",
+        "may", "might", "been", "being", "then", "than", "also", "such", "more",
+        "most", "some", "many", "much", "each", "every", "all", "any", "one", "two",
+        "three", "first", "second", "third", "book", "chapter", "pages", "page",
+        "document", "reports", "report", "article", "text", "html", "htmls", "pdf"
+      ]);
+
+      const fileInput = document.getElementById("file-input");
+      const dropzone = document.getElementById("dropzone");
+      const processButton = document.getElementById("process-button");
+      const downloadButton = document.getElementById("download-button");
+      const clearButton = document.getElementById("clear-button");
+      const outputFormat = document.getElementById("output-format");
+      const statusLine = document.getElementById("status-line");
+      const fileList = document.getElementById("file-list");
+      const resultsGrid = document.getElementById("results-grid");
+      const jsonPreview = document.getElementById("json-preview");
+      const outputStatus = document.getElementById("output-status");
+
+      const metrics = {
+        files: document.getElementById("metric-files"),
+        processed: document.getElementById("metric-processed"),
+        pages: document.getElementById("metric-pages"),
+        keywords: document.getElementById("metric-keywords"),
+      };
+
+      function extensionOf(name) {
+        const parts = name.toLowerCase().split(".");
+        return parts.length > 1 ? parts.pop() : "";
+      }
+
+      function cleanText(text) {
+        return (text || "").replace(/\s+/g, " ").trim();
+      }
+
+      function toTitleCase(text) {
+        return text
+          .split(/\s+/)
+          .filter(Boolean)
+          .map((word) => word[0] ? word[0].toUpperCase() + word.slice(1).toLowerCase() : word)
+          .join(" ");
+      }
+
+      function tokenize(text) {
+        return cleanText(text).toLowerCase().match(/[a-z][a-z\-']+/g) || [];
+      }
+
+      function extractKeywords(text, title) {
+        const titleWords = new Set(tokenize(title));
+        const counts = new Map();
+        for (const word of tokenize(text)) {
+          if (word.length < 4 || stopWords.has(word) || titleWords.has(word)) continue;
+          counts.set(word, (counts.get(word) || 0) + 1);
+        }
+        return [...counts.entries()]
+          .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+          .slice(0, 5)
+          .map(([word]) => toTitleCase(word.replace(/-/g, " ")));
+      }
+
+      function inferAuthor(text) {
+        const patterns = [
+          /(?:^|\b)(?:by|written by|author|prepared by)\s+([A-Z][A-Za-zÀ-ÿ'’.-]+(?:\s+[A-Z][A-Za-zÀ-ÿ'’.-]+){0,4})/i,
+          /(?:dr\.|mr\.|mrs\.|ms\.|prof\.)\s+([A-Z][A-Za-zÀ-ÿ'’.-]+(?:\s+[A-Z][A-Za-zÀ-ÿ'’.-]+){0,3})/i,
+        ];
+        for (const pattern of patterns) {
+          const match = text.match(pattern);
+          if (match && match[1]) return cleanText(match[1]);
+        }
+        return null;
+      }
+
+      function inferTitle(file, text, htmlTitle) {
+        if (htmlTitle) return htmlTitle;
+        const lines = cleanText(text)
+          .split(/\r?\n/)
+          .map((line) => cleanText(line))
+          .filter(Boolean);
+        if (lines.length > 0 && lines[0].length <= 140) return lines[0];
+        const baseName = file.name.replace(/\.[^.]+$/, "").replace(/[._-]+/g, " ");
+        return toTitleCase(baseName || "Untitled Document");
+      }
+
+      function inferDocumentType(file, text, htmlTitle, ocrUsed) {
+        const filename = file.name.toLowerCase();
+        const body = text.toLowerCase();
+        const ext = extensionOf(file.name);
+
+        if (ext === "html" || ext === "htm") return "Web Page";
+        if (ext === "txt") {
+          if (/report|summary|analysis|findings/.test(body)) return "Text Report";
+          if (/article|essay/.test(body)) return "Text Article";
+          return "Text Document";
+        }
+        if (ext === "pdf") {
+          if (ocrUsed) {
+            if (/report|summary|analysis|findings/.test(filename + " " + body)) return "Scanned Report";
+            return "Scanned Document";
+          }
+          if (/report|summary|analysis|findings/.test(filename + " " + body)) return "Report";
+          if (/article|essay/.test(filename + " " + body)) return "Article";
+          if (/book|novel/.test(filename + " " + body)) return "Book";
+          return "PDF Document";
+        }
+        if (file.type && file.type.startsWith("image/")) return "Scanned Report";
+        return "Document";
+      }
+
+      async function extractHtmlContent(file) {
+        const html = await file.text();
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(html, "text/html");
+        const htmlTitle = cleanText(doc.querySelector("title")?.textContent || doc.querySelector("h1")?.textContent || "");
+        const bodyText = cleanText(doc.body?.innerText || "");
+        return { text: bodyText, htmlTitle };
+      }
+
+      async function extractTextFile(file) {
+        return { text: cleanText(await file.text()), htmlTitle: "" };
+      }
+
+      async function ocrCanvas(canvas) {
+        if (!window.Tesseract) return "";
+        const result = await window.Tesseract.recognize(canvas, "eng", { logger: () => {} });
+        return cleanText(result.data.text || "");
+      }
+
+      async function extractPdfContent(file) {
+        if (!window.pdfjsLib) {
+          throw new Error("PDF parsing library failed to load. Refresh the page or use a browser with network access.");
+        }
+
+        const data = await file.arrayBuffer();
+        const pdf = await window.pdfjsLib.getDocument({ data }).promise;
+        const parts = [];
+        let ocrUsed = false;
+
+        for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber += 1) {
+          const page = await pdf.getPage(pageNumber);
+          const textContent = await page.getTextContent();
+          let pageText = cleanText(textContent.items.map((item) => item.str).join(" "));
+
+          if (pageText.length < 30 && window.Tesseract) {
+            const viewport = page.getViewport({ scale: 2 });
+            const canvas = document.createElement("canvas");
+            const context = canvas.getContext("2d", { willReadFrequently: true });
+            canvas.width = viewport.width;
+            canvas.height = viewport.height;
+            await page.render({ canvasContext: context, viewport }).promise;
+            pageText = await ocrCanvas(canvas);
+            if (pageText) ocrUsed = true;
+          }
+
+          if (pageText) parts.push(pageText);
+        }
+
+        return { text: cleanText(parts.join("\n")), pageCount: pdf.numPages, ocrUsed };
+      }
+
+      async function extractImageContent(file) {
+        if (!window.Tesseract) {
+          throw new Error("OCR library failed to load. Refresh the page or use a browser with network access.");
+        }
+        const result = await window.Tesseract.recognize(file, "eng", { logger: () => {} });
+        return { text: cleanText(result.data.text || ""), pageCount: 1, htmlTitle: "", ocrUsed: true };
+      }
+
+      async function extractDocumentText(file) {
+        const ext = extensionOf(file.name);
+        if (ext === "pdf") return extractPdfContent(file);
+        if (ext === "txt") return { text: (await extractTextFile(file)).text, pageCount: 1, htmlTitle: "", ocrUsed: false };
+        if (ext === "html" || ext === "htm") {
+          const { text, htmlTitle } = await extractHtmlContent(file);
+          return { text, pageCount: 1, htmlTitle, ocrUsed: false };
+        }
+        if (file.type && file.type.startsWith("image/")) return extractImageContent(file);
+        throw new Error(`Unsupported file type: ${file.name}`);
+      }
+
+      function renderQueue() {
+        const files = state.files;
+        metrics.files.textContent = String(files.length);
+        processButton.disabled = files.length === 0 || state.processing;
+        clearButton.disabled = files.length === 0 && state.records.length === 0;
+
+        if (files.length === 0) {
+          fileList.innerHTML = '<div class="file-pill"><span>No files selected</span><small>Waiting for input</small></div>';
+          return;
+        }
+
+        fileList.innerHTML = "";
+        for (const file of files) {
+          const row = document.createElement("div");
+          row.className = "file-pill";
+          const name = document.createElement("span");
+          name.textContent = file.name;
+          const kind = document.createElement("small");
+          kind.textContent = file.type || extensionOf(file.name).toUpperCase() || "file";
+          row.append(name, kind);
+          fileList.appendChild(row);
+        }
+      }
+
+      function renderResults() {
+        metrics.processed.textContent = String(state.records.length);
+        metrics.pages.textContent = String(state.records.reduce((sum, record) => sum + (record.number_of_pages || 0), 0));
+        metrics.keywords.textContent = String(state.records.reduce((sum, record) => sum + (record.keywords?.length || 0), 0));
+        downloadButton.disabled = state.records.length === 0;
+        clearButton.disabled = state.files.length === 0 && state.records.length === 0;
+
+        if (state.records.length === 0) {
+          resultsGrid.innerHTML = `
+            <div class="card">
+              <div class="card-top">
+                <div>
+                  <h3>Example batch preview</h3>
+                  <small class="label">Load files or use the sample view below</small>
+                </div>
+                <span class="tag">Studio preview</span>
+              </div>
+              <div class="card-body">
+                <div class="kv-grid">
+                  <div class="kv"><span class="label">Title</span><div>${sampleRecords[0].title}</div></div>
+                  <div class="kv"><span class="label">Document type</span><div>${sampleRecords[0].document_type}</div></div>
+                </div>
+                <div class="keyword-list">
+                  ${sampleRecords[0].keywords.map((keyword) => `<span class="keyword">${keyword}</span>`).join("")}
+                </div>
+              </div>
+            </div>`;
+          jsonPreview.textContent = JSON.stringify(sampleRecords, null, 2);
+          outputStatus.textContent = "Showing sample output until you load files";
+          return;
+        }
+
+        resultsGrid.innerHTML = "";
+        for (const record of state.records) {
+          const card = document.createElement("article");
+          card.className = "card";
+
+          const top = document.createElement("div");
+          top.className = "card-top";
+          const left = document.createElement("div");
+          const heading = document.createElement("h3");
+          heading.textContent = record.title || record.source_name;
+          const sub = document.createElement("small");
+          sub.className = "label";
+          sub.textContent = record.source_name;
+          left.append(heading, sub);
+
+          const tag = document.createElement("span");
+          tag.className = "tag";
+          tag.textContent = record.document_type;
+          top.append(left, tag);
+
+          const body = document.createElement("div");
+          body.className = "card-body";
+
+          const infoGrid = document.createElement("div");
+          infoGrid.className = "kv-grid";
+          const fields = [["Author", record.author || "Unknown"], ["Pages", String(record.number_of_pages ?? 1)]];
+          for (const [label, value] of fields) {
+            const item = document.createElement("div");
+            item.className = "kv";
+            const lbl = document.createElement("span");
+            lbl.className = "label";
+            lbl.textContent = label;
+            const val = document.createElement("div");
+            val.textContent = value;
+            item.append(lbl, val);
+            infoGrid.appendChild(item);
+          }
+
+          const keywordBox = document.createElement("div");
+          keywordBox.className = "kv";
+          const keywordLabel = document.createElement("span");
+          keywordLabel.className = "label";
+          keywordLabel.textContent = "Keywords";
+          const keywordList = document.createElement("div");
+          keywordList.className = "keyword-list";
+          (record.keywords || []).forEach((keyword) => {
+            const chip = document.createElement("span");
+            chip.className = "keyword";
+            chip.textContent = keyword;
+            keywordList.appendChild(chip);
+          });
+          keywordBox.append(keywordLabel, keywordList);
+
+          body.append(infoGrid, keywordBox);
+          card.append(top, body);
+          resultsGrid.appendChild(card);
+        }
+
+        jsonPreview.textContent = JSON.stringify(state.records, null, 2);
+        outputStatus.textContent = `${state.records.length} document(s) processed`;
+      }
+
+      function inferBatchCsv(records) {
+        const headers = ["source_name", "title", "author", "document_type", "number_of_pages", "keywords"];
+        const escapeCsvValue = (value) => {
+          const text = String(value ?? "");
+          const escaped = text.replace(/"/g, '""');
+          return /[",\n;]/.test(text) ? `"${escaped}"` : escaped;
+        };
+
+        const rows = [headers.join(",")];
+        for (const record of records) {
+          rows.push([
+            record.source_name,
+            record.title,
+            record.author || "",
+            record.document_type,
+            record.number_of_pages,
+            (record.keywords || []).join("; "),
+          ].map(escapeCsvValue).join(","));
+        }
+        return rows.join("\n");
+      }
+
+      function downloadFile(filename, content, mimeType) {
+        const blob = new Blob([content], { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(url);
+      }
+
+      async function processBatch() {
+        if (state.files.length === 0 || state.processing) return;
+
+        state.processing = true;
+        processButton.disabled = true;
+        downloadButton.disabled = true;
+        clearButton.disabled = true;
+        state.records = [];
+        statusLine.textContent = `Processing ${state.files.length} document(s)...`;
+
+        const records = [];
+        for (let index = 0; index < state.files.length; index += 1) {
+          const file = state.files[index];
+          statusLine.textContent = `Processing ${index + 1} of ${state.files.length}: ${file.name}`;
+
+          try {
+            const extracted = await extractDocumentText(file);
+            const title = inferTitle(file, extracted.text, extracted.htmlTitle);
+            const author = inferAuthor(extracted.text);
+            const keywords = extractKeywords(extracted.text, title);
+            const documentType = inferDocumentType(file, extracted.text, extracted.htmlTitle, extracted.ocrUsed);
+
+            records.push({
+              source_name: file.name,
+              title,
+              author,
+              keywords,
+              document_type: documentType,
+              number_of_pages: extracted.pageCount || 1,
+            });
+          } catch (error) {
+            records.push({
+              source_name: file.name,
+              title: file.name.replace(/\.[^.]+$/, ""),
+              author: null,
+              keywords: [],
+              document_type: "Error",
+              number_of_pages: 0,
+              error: error.message,
+            });
+          }
+        }
+
+        state.records = records;
+        state.processing = false;
+        statusLine.textContent = "Batch complete. Download the dataset in JSON or CSV.";
+        processButton.disabled = false;
+        renderResults();
+        renderQueue();
+      }
+
+      fileInput.addEventListener("change", () => {
+        state.files = Array.from(fileInput.files || []);
+        state.records = [];
+        renderQueue();
+        renderResults();
+        statusLine.textContent = state.files.length
+          ? `${state.files.length} file(s) ready. Click Process batch.`
+          : "Choose one or more documents to start a batch.";
+        if (state.files.length > 0) {
+          processBatch();
+        }
+      });
+
+      dropzone.addEventListener("dragover", (event) => {
+        event.preventDefault();
+        dropzone.classList.add("dragover");
+      });
+
+      dropzone.addEventListener("dragleave", () => dropzone.classList.remove("dragover"));
+
+      dropzone.addEventListener("drop", (event) => {
+        event.preventDefault();
+        dropzone.classList.remove("dragover");
+        const dropped = Array.from(event.dataTransfer.files || []);
+        if (dropped.length > 0) {
+          state.files = dropped;
+          state.records = [];
+          renderQueue();
+          renderResults();
+          statusLine.textContent = `${dropped.length} file(s) loaded. Click Process batch.`;
+          processBatch();
+        }
+      });
+
+      processButton.addEventListener("click", processBatch);
+
+      downloadButton.addEventListener("click", () => {
+        if (state.records.length === 0) return;
+        if (outputFormat.value === "csv") {
+          downloadFile("document-forge-batch.csv", inferBatchCsv(state.records), "text/csv;charset=utf-8");
+          return;
+        }
+        downloadFile("document-forge-batch.json", JSON.stringify(state.records, null, 2), "application/json;charset=utf-8");
+      });
+
+      clearButton.addEventListener("click", () => {
+        state.files = [];
+        state.records = [];
+        fileInput.value = "";
+        statusLine.textContent = "Choose one or more documents to start a batch.";
+        renderQueue();
+        renderResults();
+      });
+
+      renderQueue();
+      renderResults();
+    </script>
+  </body>
+</html>
